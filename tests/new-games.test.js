@@ -7,7 +7,7 @@ import {
   moveBlock,
   isCorrectOrder,
   executeProgram,
-  labComplete,
+  missionComplete,
   initialLabState,
 } from '../scripts/new-game-state.js';
 import {
@@ -18,7 +18,7 @@ import {
   validQuestion,
 } from '../scripts/game-state.js';
 import { bestScore, completedLevels, markLevelComplete } from '../scripts/progress.js';
-import { load, save, updateRecord } from '../scripts/storage.js';
+import { load, save, saveLabMission, updateRecord } from '../scripts/storage.js';
 test('builder challenges have complete, unambiguous order permutations', () => {
   assert.equal(builderChallenges.length, 9);
   for (const challenge of builderChallenges) {
@@ -75,8 +75,9 @@ test('builder scores retries once and completes exactly three challenges', () =>
   assert.equal(state.status, 'complete');
   assert.equal(completeChallenge(state, selected[2].id, true), state);
 });
-test('debug has 12 valid questions with code and increasing six-question sessions', () => {
-  assert.equal(debugChallenges.length, 12);
+test('debug has 15 valid questions with code and increasing six-question sessions', () => {
+  assert.equal(debugChallenges.length, 15);
+  assert.ok(debugChallenges.every((q) => q.why.filter(Boolean).length === 2));
   assert.ok(debugChallenges.every((q) => validQuestion(q) && q.code));
   const selected = ['beginner', 'intermediate', 'advanced'].flatMap((d) =>
     selectQuestions(debugChallenges, 'debug', d, 2),
@@ -92,35 +93,60 @@ test('debug has 12 valid questions with code and increasing six-question session
   assert.equal(state.score, 900);
   assert.equal(state.bestStreak, 6);
 });
-test('lab executes predefined commands in order with bounded repeats', () => {
-  const frames = executeProgram(['right', 'jump', 'say', 'color'], 2);
-  assert.equal(frames.length, 8);
+test('lab runs commands in order, and repeat runs the next action four times', () => {
+  const frames = executeProgram(['right', 'jump', 'say', 'color']);
   assert.deepEqual(
     frames.map((f) => f.command),
-    ['right', 'jump', 'say', 'color', 'right', 'jump', 'say', 'color'],
+    ['right', 'jump', 'say', 'color'],
   );
-  assert.equal(frames[0].x, 70);
+  assert.equal(frames[0].x, 30);
   assert.equal(frames[1].pose, 'jump');
-  assert.equal(frames[2].message, 'Hello, world!');
-  assert.equal(frames[7].color, 2);
-  assert.deepEqual(initialLabState(), { x: 50, color: 0, message: '', pose: 'idle' });
+  assert.equal(frames[2].message, 'Hello!');
+  assert.equal(frames[3].color, 1);
+  assert.deepEqual(initialLabState(), { x: 10, color: 0, message: '', pose: 'idle' });
+  const looped = executeProgram(['repeat', 'right', 'jump']);
+  assert.deepEqual(
+    looped.map((f) => f.command),
+    ['right', 'right', 'right', 'right', 'jump'],
+  );
+  assert.equal(looped[3].x, 90);
+  // A repeat with nothing to repeat does nothing.
+  assert.deepEqual(executeProgram(['repeat']), []);
+  assert.equal(executeProgram(['repeat', 'repeat', 'jump']).length, 4);
 });
 test('lab cannot leave stage bounds or execute untrusted input', () => {
-  assert.ok(executeProgram(Array(8).fill('right'), 4).every((f) => f.x <= 90));
-  assert.ok(executeProgram(Array(8).fill('left'), 4).every((f) => f.x >= 10));
+  assert.ok(executeProgram(Array(8).fill('right')).every((f) => f.x <= 90));
+  assert.ok(executeProgram(['repeat', 'left', 'repeat', 'left']).every((f) => f.x >= 10));
   for (const invalid of [['alert(1)'], ['__proto__'], ['constructor'], [{}], Array(9).fill('jump')])
-    assert.deepEqual(executeProgram(invalid, 1), []);
-  for (const repeats of [0, 5, 1.5, '2']) assert.deepEqual(executeProgram(['jump'], repeats), []);
-  assert.deepEqual(executeProgram(null, 1), []);
+    assert.deepEqual(executeProgram(invalid), []);
+  assert.deepEqual(executeProgram(null), []);
 });
-test('lab completion rewards experimentation, not repeating one command', () => {
+test('lab missions need the flag, then a loop, then a loop there and back', () => {
+  const check = (id, commands) => missionComplete(id, commands, executeProgram(commands));
+  assert.equal(check('flag', ['right', 'right', 'right', 'right']), true);
+  assert.equal(check('flag', ['right', 'right']), false);
+  assert.equal(check('short', ['right', 'right', 'right', 'right']), false);
+  assert.equal(check('short', ['repeat', 'right']), true);
+  assert.equal(check('return', ['repeat', 'right', 'say', 'repeat', 'left']), true);
+  assert.equal(check('return', ['repeat', 'right', 'repeat', 'left', 'say']), false);
   assert.equal(
-    labComplete(['right', 'right', 'right'], executeProgram(['right', 'right', 'right'])),
+    check('return', ['right', 'right', 'right', 'right', 'say', 'repeat', 'left']),
     false,
   );
-  const commands = ['right', 'jump', 'say'];
-  assert.equal(labComplete(commands, executeProgram(commands)), true);
-  assert.equal(labComplete(commands, []), false);
+  assert.equal(missionComplete('flag', [], []), false);
+  assert.equal(missionComplete('nope', ['right'], executeProgram(['right'])), false);
+});
+test('solved lab missions are saved and survive a reload', () => {
+  const storage = memoryStorage();
+  let profile = saveLabMission(load(storage), 'flag');
+  profile = saveLabMission(profile, 'flag');
+  profile = saveLabMission(profile, 'short');
+  save(storage, profile);
+  storage.setItem(
+    'coding-adventure.v1',
+    storage.getItem('coding-adventure.v1').replace('"short"', '"short","hacked"'),
+  );
+  assert.deepEqual(load(storage).records.lab.missions, ['flag', 'short']);
 });
 test('five-mode completion and new records persist without deleting existing records', () => {
   let profile = load(null);
@@ -177,3 +203,20 @@ test('Code Builder blocks are all different, so only one order can be right', ()
     assert.ok(challenge.blocks.length >= 3, `${challenge.id} needs at least 3 blocks`);
   }
 });
+
+test('each Code Builder puzzle prints its stated output when built correctly', () => {
+  for (const challenge of builderChallenges) {
+    const printed = [];
+    const code = challenge.correctOrder.map((index) => challenge.blocks[index]).join('\n');
+    new Function('console', code)({ log: (value) => printed.push(String(value)) });
+    assert.equal(printed.join('\n'), challenge.output, challenge.id);
+  }
+});
+
+function memoryStorage() {
+  const data = new Map();
+  return {
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => data.set(key, String(value)),
+  };
+}

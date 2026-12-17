@@ -1,4 +1,5 @@
 const KEY = 'coding-adventure.v1';
+const LAB_MISSIONS = ['flag', 'short', 'return'];
 const safeNumber = (value) => (Number.isSafeInteger(value) && value >= 0 ? value : 0);
 export function load(storage) {
   try {
@@ -14,6 +15,9 @@ export function load(storage) {
             score: safeNumber(value?.score),
             streak: safeNumber(value?.streak),
             ...(value?.completed === true ? { completed: true } : {}),
+            ...(key === 'lab' && Array.isArray(value?.missions)
+              ? { missions: value.missions.filter((id) => LAB_MISSIONS.includes(id)) }
+              : {}),
           };
         }
       }
@@ -42,7 +46,7 @@ export function updateRecord(data, key, score, streak) {
     records: {
       ...data.records,
       [key]: {
-        ...(prior.completed ? { completed: true } : {}),
+        ...prior,
         score: Math.max(safeNumber(prior.score), safeNumber(score)),
         streak: Math.max(safeNumber(prior.streak), safeNumber(streak)),
       },
@@ -55,4 +59,11 @@ export function browserStorage() {
   } catch {
     return null;
   }
+}
+
+// Remembers a solved Creative Lab mission without touching the rest of the profile.
+export function saveLabMission(data, missionId) {
+  const prior = data.records.lab || { score: 0, streak: 0 };
+  const missions = [...new Set([...(prior.missions || []), missionId])];
+  return { ...data, records: { ...data.records, lab: { ...prior, missions } } };
 }
