@@ -6,19 +6,19 @@
     <meta name="theme-color" content="#87d6fa" />
     <meta
       name="description"
-      content="Five playful coding games for curious minds. Catch bugs, build code, solve puzzles, and create your own adventure."
+      content="Five short coding games for Years 7–12: questions, code puzzles, real bugs to fix and a loop challenge. No sign-up, and every wrong answer is explained."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Coding Adventure — Play. Code. Explore." />
+    <meta property="og:title" content="Coding Adventure — Five short coding games" />
     <meta
       property="og:description"
-      content="Five playful coding games for curious minds. Catch bugs, build code, solve puzzles, and create your own adventure."
+      content="Five short coding games for Years 7–12: questions, code puzzles, real bugs to fix and a loop challenge. No sign-up, and every wrong answer is explained."
     />
     <meta property="og:url" content="https://coding-adventure-sigma.vercel.app/" />
     <meta property="og:image" content="https://coding-adventure-sigma.vercel.app/og-image.jpg" />
     <meta property="og:image:alt" content="The Coding Adventure home page with five game cards" />
     <meta name="twitter:card" content="summary_large_image" />
-    <title>Coding Adventure — Play. Code. Explore.</title>
+    <title>Coding Adventure — Five short coding games</title>
     <link rel="icon" href="assets/mascot.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
   </head>
@@ -46,7 +46,7 @@
     <main id="main" tabindex="-1">
       <section class="world-hero">
         <div class="mascot-welcome">
-          <span class="speech">Ready to explore?</span>
+          <span class="speech">Hi, I’m Pip!</span>
           <img
             src="assets/mascot.svg"
             alt="Pip, a friendly explorer robot with a sprout antenna"
@@ -55,20 +55,23 @@
           />
         </div>
         <div class="hero-copy">
-          <p class="eyebrow">A LITTLE CURIOSITY GOES A LONG WAY</p>
-          <h1><span>Play.</span> <span>Code.</span> <span>Explore.</span></h1>
-          <p>Fun coding games for curious minds.<br />Made for explorers in Years 7–12.</p>
+          <p class="eyebrow">FOR STUDENTS IN YEARS 7–12</p>
+          <h1><span>Learn</span> <span>to</span> <span>code</span></h1>
+          <p>
+            Five short games with questions, puzzles and real bugs to fix.<br />No sign-up, and
+            every wrong answer is explained.
+          </p>
           <a class="button sunshine" href="#games"
             >Choose a game <span aria-hidden="true">→</span>
           </a>
         </div>
         <div class="world-sign" aria-hidden="true">
-          <span>Small steps</span>
-          <span>Big discoveries</span>
+          <span>88 questions</span>
+          <span>15 bugs</span>
         </div>
       </section>
       <section id="games" class="game-map" aria-labelledby="games-heading">
-        <h2 id="games-heading" class="sr-only">Choose your next adventure</h2>
+        <h2 id="games-heading" class="sr-only">The games</h2>
         <div class="map-trail" aria-hidden="true"></div>
         <div class="level-grid">
           <article class="level-stop escape" data-level="escape">
@@ -77,8 +80,9 @@
             <svg class="level-scene" viewBox="0 0 240 150" aria-hidden="true">
               <use href="assets/levels.svg#escape"></use>
             </svg>
-            <p>Catch the bugs and solve coding questions.</p>
-            <small>6 bugs · Quick play</small>
+            <p>Catch six moving bugs. Each one asks a coding question.</p>
+            <p class="sample"><span>Try</span> What index does the first item in an array have?</p>
+            <small>6 questions · about 5 minutes</small>
             <a class="button level-play" href="escaperoom.html" aria-label="Play Escape Room"
               >Play <span aria-hidden="true">→</span>
             </a>
@@ -90,8 +94,9 @@
             <svg class="level-scene" viewBox="0 0 240 150" aria-hidden="true">
               <use href="assets/levels.svg#adventure"></use>
             </svg>
-            <p>Pick a path. See where your skills take you.</p>
-            <small>2 paths · 3 difficulties</small>
+            <p>Pick front-end or back-end, then a level, and answer five questions.</p>
+            <p class="sample"><span>Try</span> Which HTTP method is normally used to read data?</p>
+            <small>2 paths · 3 levels</small>
             <a
               class="button level-play"
               href="chooseyouradventure.html"
@@ -106,8 +111,11 @@
             <svg class="level-scene" viewBox="0 0 240 150" aria-hidden="true">
               <use href="assets/levels.svg#builder"></use>
             </svg>
-            <p>Put the pieces together. Bring code to life.</p>
-            <small>3 builds · Order blocks</small>
+            <p>Put lines of code in the right order, then see what they print.</p>
+            <p class="sample">
+              <span>Try</span> Start with 0 points, earn 10, then show the score.
+            </p>
+            <small>3 puzzles · drag or use buttons</small>
             <a class="button level-play" href="codebuilder.html" aria-label="Play Code Builder"
               >Play <span aria-hidden="true">→</span>
             </a>
@@ -119,8 +127,11 @@
             <svg class="level-scene" viewBox="0 0 240 150" aria-hidden="true">
               <use href="assets/levels.svg#debug"></use>
             </svg>
-            <p>Spot the mistake. Get the code back on track.</p>
-            <small>6 fixes · Find the bug</small>
+            <p>Read a short program and find the line that breaks it.</p>
+            <p class="sample">
+              <span>Try</span> <code>console.log(mesage);</code> prints nothing. Why?
+            </p>
+            <small>6 bugs · no timer</small>
             <a class="button level-play" href="debugdash.html" aria-label="Play Debug Dash"
               >Play <span aria-hidden="true">→</span>
             </a>
@@ -132,8 +143,9 @@
             <svg class="level-scene" viewBox="0 0 240 150" aria-hidden="true">
               <use href="assets/levels.svg#lab"></use>
             </svg>
-            <p>Make Pip move, jump, and say hello.</p>
-            <small>Your ideas · Free play</small>
+            <p>Give Pip a list of steps, then use a loop to make it shorter.</p>
+            <p class="sample"><span>Try</span> Get Pip to the flag in 2 actions.</p>
+            <small>3 missions · free play</small>
             <a class="button level-play" href="creativelab.html" aria-label="Play Creative Lab"
               >Play <span aria-hidden="true">→</span>
             </a>
@@ -143,9 +155,9 @@
       </section>
       <section id="progress" class="progress-camp" aria-labelledby="progress-title">
         <div>
-          <p class="eyebrow">YOUR EXPLORER JOURNAL</p>
-          <h2 id="progress-title"><span id="completed-count">0</span> of 5 adventures explored</h2>
-          <p>Play in any order. Every little step counts.</p>
+          <p class="eyebrow">YOUR PROGRESS</p>
+          <h2 id="progress-title"><span id="completed-count">0</span> of 5 games finished</h2>
+          <p>Play in any order. Scores are saved in this browser.</p>
         </div>
         <div id="completion-badges" class="completion-badges" aria-label="Completed levels"></div>
         <div class="personal-records">
@@ -154,8 +166,11 @@
         </div>
       </section>
       <section id="about" class="about-camp">
-        <h2>Curiosity is your superpower.</h2>
-        <p>Try something. Make a mistake. Try again. Pip will be right here.</p>
+        <h2>How it works</h2>
+        <p>
+          Nothing is timed. Get one wrong and you’re told why, then you try again. At the end of
+          each round you can look back over the ones you missed.
+        </p>
         <p class="origin">
           A personal continuation of a collaborative hackathon project.<br />
           <a href="https://github.com/Milktea0408/Hackathon"

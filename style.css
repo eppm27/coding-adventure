@@ -2283,3 +2283,162 @@ footer a {
   width: 44px;
   height: 44px;
 }
+
+/* Wrong-answer explanations, the build output and the end-of-round review. */
+.feedback .reveal {
+  font-weight: 900;
+}
+.code-output {
+  margin-top: 12px;
+}
+.code-output-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.code-output pre {
+  margin: 5px 0 0;
+  padding: 10px 14px;
+  background: #1f2f44;
+  color: #d9f7c8;
+  border-radius: 12px;
+  font:
+    0.95rem/1.5 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  white-space: pre-wrap;
+}
+.review-missed {
+  text-align: left;
+  background: #fff;
+  border: 2px solid #e6dcb8;
+  border-radius: 20px;
+  padding: 20px 24px;
+  margin: 0 0 25px;
+}
+.review-missed h2 {
+  font-size: 1.25rem;
+  margin: 0 0 6px;
+}
+.review-missed ol {
+  margin: 0;
+  padding-left: 1.3em;
+}
+.review-missed li {
+  padding: 12px 0;
+  border-bottom: 1px solid #efe6c8;
+}
+.review-missed li:last-child {
+  border-bottom: 0;
+}
+.review-missed h3 {
+  font-size: 1rem;
+  margin: 0 0 6px;
+}
+.review-missed p {
+  margin: 6px 0 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.review-missed .code-snippet {
+  margin: 8px 0;
+  padding: 12px 14px;
+  font-size: 0.85rem;
+}
+.review-answer strong {
+  color: var(--green);
+}
+
+/* Creative Lab missions: tabs, the flag Pip aims for, and the Repeat block. */
+.mission-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.mission-tab {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 2px solid #dbb761;
+  border-radius: 12px;
+  background: #fffbee;
+  color: var(--ink);
+  font-weight: 900;
+}
+.mission-tab[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fffbee;
+}
+.lab-goal h2 {
+  margin: 0 0 6px;
+}
+.lab-flag {
+  position: absolute;
+  bottom: 38px;
+  left: clamp(60px, 90%, calc(100% - 60px));
+  width: 4px;
+  height: 120px;
+  margin-left: 18px;
+  background: #5b4630;
+  border-radius: 2px;
+}
+.lab-flag::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  border-top: 18px solid transparent;
+  border-bottom: 18px solid transparent;
+  border-left: 42px solid var(--coral);
+}
+.lab-flag[hidden] {
+  display: none;
+}
+.lab-character {
+  z-index: 1;
+}
+.lab-add .repeat-action {
+  background: #e6defa;
+  border-color: #9a86cf;
+}
+.lab-program li.is-repeat {
+  background: #e6defa;
+  font-weight: 900;
+}
+.lab-program li.in-repeat {
+  margin-left: 26px;
+  border-left: 4px solid #9a86cf;
+}
+
+/* A real sample question on each game card. */
+.level-stop > p.sample {
+  min-height: 0;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 2px dashed #e1d6b0;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.sample span {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent, var(--muted));
+}
+.sample code {
+  font:
+    0.8rem ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+}
