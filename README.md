@@ -34,66 +34,53 @@ Choose a world and character, then assemble and repeat a safe plan of movement, 
 
 ## Features
 
-- 72 quiz questions with explanations: 12 general, 48 Adventure, and 12 debugging questions
-- 9 Code Builder puzzles, sampled across three difficulties
-- Creative Lab with 6 predefined actions, up to 8 steps, and 1–4 repetitions
-- Five unlocked games, illustrated scenery, original mascot Pip, and local completion badges
-- Randomized questions and answer order, with no repeated question within a run
-- Beginner, Intermediate, and Advanced Adventure difficulties
-- 100 points per solved question, plus 50 on the first try; streaks count consecutive first-try answers
-- Unlimited retries, progress displays, completion screens, restart, and replay
-- Separate personal bests for Escape Room, each Adventure combination, Code Builder, and Debug Dash
-- Browser-local best scores, best streaks, and selected Adventure preferences
-- Responsive targets, keyboard controls, visible focus, a focus-contained dialog, and reduced-motion support
-- Safe recovery when storage is unavailable or question data is missing
+- 72 quiz questions with explanations: 12 general, 48 for Adventure and 12 for Debug Dash. The wrong options are real beginner mix-ups, not joke answers.
+- 9 Code Builder puzzles across three difficulties, with hints that get more specific each time you miss.
+- A wrong answer is crossed out and you try again. The answer is only shown after two misses.
+- Scoring: 150 points on the first try, 100 on the second, 50 once the answer has been shown. A streak counts first-try answers in a row.
+- Questions and answer order are shuffled every run, with no repeats within a run.
+- Personal bests are saved in your browser, separately for each game and for each Adventure path and difficulty.
+- Every game works by keyboard and on phones, and the moving bugs stop if your system asks for reduced motion.
+- If browser storage is blocked or a question file is missing, the game says so and keeps working.
 
-## Tech
+## How it's built
 
-HTML, CSS, vanilla JavaScript ES modules, and localStorage. Prepared for static hosting on Vercel. No application dependencies, accounts, backend, database, environment variables, or production build step.
+Plain HTML, CSS and JavaScript modules, with scores saved in localStorage. There's no framework, server, database or build step, so the files deploy as they are to Vercel.
 
-Node.js is used only for the optional developer checks.
+Node.js is only needed for the tests and code checks.
 
-## Run Locally
+## Run it locally
 
-From this repository’s root:
+From the project folder:
 
 ```sh
 python3 -m http.server 4173 --bind 127.0.0.1
 ```
 
-Open [localhost:4173](http://localhost:4173). Use an HTTP server rather than opening the HTML file directly, because the app uses ES modules.
+Then open [localhost:4173](http://localhost:4173). It needs a local server rather than opening the file directly, because the scripts are JavaScript modules.
+
+## Checks
 
 With Node.js 20.11 or newer:
 
 ```sh
-npm test
-npm run check
+npm install
+npm test             # game logic tests
+npm run check        # every script parses, and every linked file exists
+npm run lint         # ESLint
+npm run format:check # Prettier
 ```
 
-No `npm install` is needed. See [test results and manual coverage](docs/TESTING.md).
+The game itself has no dependencies; `npm install` only adds ESLint and Prettier. See [docs/TESTING.md](docs/TESTING.md) for what the tests cover and how to try the failure cases in a browser.
 
 ## Screenshots
 
 [Home](docs/screenshots/home.png) · [Escape Room](docs/screenshots/escape-room.png) · [Adventure](docs/screenshots/adventure.png) · [Code Builder](docs/screenshots/code-builder.png) · [Debug Dash](docs/screenshots/debug-dash.png) · [Creative Lab](docs/screenshots/creative-lab.png)
 
-Artwork and bundled font provenance are documented in [assets/README.md](assets/README.md). Creative Lab interprets a fixed command list; it does not execute arbitrary JavaScript. No audio is included.
+Where the art and fonts come from is in [assets/README.md](assets/README.md). Creative Lab only runs its own fixed list of commands, never code typed by a player.
 
-## Project Origin
+## Background
 
-This project originated as a collaborative hackathon project.
+Coding Adventure started as a team hackathon project: [Milktea0408/Hackathon](https://github.com/Milktea0408/Hackathon). This is my continuation of it, built with help from AI coding tools. I finished Choose Your Adventure, rewrote the questions, added Code Builder, Debug Dash and Creative Lab, and added scoring, saved progress, keyboard and phone support, and tests.
 
-Original repository: [Milktea0408/Hackathon](https://github.com/Milktea0408/Hackathon)
-
-This personal continuation contains additional improvements and maintenance by Ellis Mon, developed with AI coding assistance. The original two-mode concept and collaborative prototype predate this continuation. The upgrade completes Adventure, replaces the question bank, adds three playable modes, refactors state and rendering, and adds an illustrated interface, scoring, persistence, accessibility, and tests. These improvements do not imply sole authorship of the original project.
-
-Original history is preserved through commit `c3750cd`. See [the contribution record](CONTRIBUTIONS.md) for the boundary between shared work and this continuation. No new license is asserted over the original team’s work.
-
-## Contributors
-
-The original Git history records these author identities (listed without assuming whether multiple identities belong to the same person):
-
-- Ellis Mon
-- eppm27
-- Milktea0408
-
-The original repository and full commit history remain the source of truth for individual contributions. No original feature is attributed to a particular person here without supporting documentation.
+The team's history is kept in this repo up to commit `c3750cd`. [CONTRIBUTIONS.md](CONTRIBUTIONS.md) sets out what came from the team and what I added. The team's original work stays theirs: no new licence covers it.
