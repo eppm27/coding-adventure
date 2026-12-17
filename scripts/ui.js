@@ -1,4 +1,6 @@
-export const $ = selector => document.querySelector(selector);
+import { pointsFor } from './game-state.js';
+
+export const $ = (selector) => document.querySelector(selector);
 export function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -14,7 +16,9 @@ export function focusHeading(container) {
     else container.scrollIntoView({ block: 'start' });
   }
 }
-export function renderQuestion(container, question, { titleId, onAnswer, onContinue, solved = false }) {
+// A wrong answer is crossed out and the player tries again. The answer is only revealed after
+// two misses, and a revealed answer is worth fewer points (see pointsFor in game-state.js).
+export function renderQuestion(container, question, { titleId, onAnswer, onContinue }) {
   container.replaceChildren();
   const scene = element('p', 'scenario', question.scenario);
   const title = element('h2', 'question-title', question.question);
@@ -24,33 +28,56 @@ export function renderQuestion(container, question, { titleId, onAnswer, onConti
   feedback.setAttribute('role', 'status');
   feedback.setAttribute('aria-live', 'polite');
   const next = element('button', 'button continue-button', 'Continue →');
-  next.hidden = !solved;
-  next.onclick = () => { next.disabled = true; onContinue(); };
+  next.hidden = true;
+  next.onclick = () => {
+    next.disabled = true;
+    onContinue();
+  };
+  let misses = 0;
+  let solved = false;
   const buttons = question.options.map((text, index) => {
     const button = element('button', 'answer');
     const key = element('span', 'answer-key', String.fromCharCode(65 + index));
     key.setAttribute('aria-hidden', 'true');
     button.append(key, element('span', '', text));
-    button.disabled = solved;
     button.onclick = () => {
+      if (solved || button.getAttribute('aria-disabled') === 'true') return;
       const correct = onAnswer(index);
-      feedback.className = `feedback ${correct ? 'correct' : 'incorrect'}`;
-      feedback.replaceChildren(element('strong', '', correct ? 'Correct. Nicely decoded!' : `Not quite. Correct answer: ${question.options[question.answer]}`), element('p', '', question.explanation));
       if (correct) {
+        solved = true;
+        feedback.className = 'feedback correct';
+        feedback.replaceChildren(
+          element('strong', '', `Correct! +${pointsFor(misses + 1)} points`),
+          element('p', '', question.explanation),
+        );
         button.classList.add('is-correct');
-        buttons.forEach(b => { b.disabled = true; });
+        buttons.forEach((b) => {
+          b.disabled = true;
+        });
         next.hidden = false;
         next.focus();
-      } else {
-        feedback.append(element('p', 'retry-note', 'Try the correct answer to continue.'));
+        return;
       }
+      misses++;
+      button.classList.add('is-wrong');
+      button.setAttribute('aria-disabled', 'true');
+      feedback.className = 'feedback incorrect';
+      if (misses < 2) {
+        feedback.replaceChildren(
+          element('strong', '', 'Not quite.'),
+          element('p', 'retry-note', 'That one’s crossed out. Have another go.'),
+        );
+        return;
+      }
+      buttons[question.answer].classList.add('is-revealed');
+      feedback.replaceChildren(
+        element('strong', '', `The answer is ${question.options[question.answer]}.`),
+        element('p', '', question.explanation),
+        element('p', 'retry-note', 'Choose it to carry on.'),
+      );
     };
     options.append(button);
     return button;
   });
-  if (solved) {
-    feedback.className = 'feedback correct';
-    feedback.append(element('strong', '', 'Correct. Ready to continue.'), element('p', '', question.explanation));
-  }
   container.append(scene, title, options, feedback, next);
 }

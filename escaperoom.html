@@ -1,54 +1,71 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#2449e8">
-    <meta name="description" content="Play coding challenges with explanations, scores, and personal records.">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#2449e8" />
+    <meta
+      name="description"
+      content="Play coding challenges with explanations, scores, and personal records."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Escape Room — Coding Adventure" />
+    <meta
+      property="og:description"
+      content="Play coding challenges with explanations, scores, and personal records."
+    />
+    <meta property="og:url" content="https://coding-adventure-sigma.vercel.app/escaperoom.html" />
+    <meta property="og:image" content="https://coding-adventure-sigma.vercel.app/og-image.jpg" />
+    <meta property="og:image:alt" content="The Coding Adventure home page with five game cards" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>Escape Room — Coding Adventure</title>
-    <link rel="icon" href="assets/mascot.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="assets/mascot.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
   </head>
   <body data-mode="escape">
     <a class="skip-link" href="#main">Skip to game</a>
     <header class="topbar">
-<a class="brand" href="index.html" aria-label="Coding Adventure home">
-<span class="brand-coding">
-<b>C</b>
-<b>O</b>
-<b>D</b>
-<b>I</b>
-<b>N</b>
-<b>G</b>
-</span>
-<span class="brand-adventure">ADVENTURE</span>
-</a>
-<a class="button home-button" href="index.html">⌂ Home</a>
-</header>
+      <a class="brand" href="index.html" aria-label="Coding Adventure home">
+        <span class="brand-coding">
+          <b>C</b>
+          <b>O</b>
+          <b>D</b>
+          <b>I</b>
+          <b>N</b>
+          <b>G</b>
+        </span>
+        <span class="brand-adventure">ADVENTURE</span>
+      </a>
+      <a class="button home-button" href="index.html">⌂ Home</a>
+    </header>
     <main id="main" tabindex="-1">
       <section id="setup" class="setup-panel escape-setup">
         <p class="eyebrow">LEVEL 1 · BUG FOREST</p>
-        <img class="setup-mascot" src="assets/mascot.svg" alt="Pip is ready for the mission" width="150" height="156">
+        <img
+          class="setup-mascot"
+          src="assets/mascot.svg"
+          alt="Pip is ready for the mission"
+          width="150"
+          height="156"
+        />
         <h1>Catch all 6 bugs!</h1>
         <p>Help Pip clear the forest. Catch a bug, then solve its question.</p>
         <div class="rules">
-          <span>
-            <b>01</b> Catch a virus</span>
-          <span>
-            <b>02</b> Crack the question</span>
-          <span>
-            <b>03</b> Clear all six</span>
+          <span> <b>01</b> Catch a bug</span>
+          <span> <b>02</b> Crack the question</span>
+          <span> <b>03</b> Clear all six</span>
         </div>
-        <p class="scoring-note">100 points per clear + 50 for a first-try answer.<br>No timer. Retry as often as you need.</p>
+        <p class="scoring-note">
+          150 points on the first try, 100 on the second, 50 once the answer is shown.<br />No
+          timer.
+        </p>
         <button id="start" class="button">Start Escape Room →</button>
       </section>
       <section id="play" hidden>
         <div class="game-heading">
           <div>
-            <p class="eyebrow" id="mission-label">
-            </p>
-            <h1 id="play-title">
-            </h1>
+            <p class="eyebrow" id="mission-label"></p>
+            <h1 id="play-title"></h1>
           </div>
           <button class="button secondary" id="restart">Restart level</button>
         </div>
@@ -70,13 +87,10 @@
             <strong id="best">0</strong>
           </div>
         </div>
-        <progress id="progress-bar" value="0" max="6" aria-label="Level progress">
-        </progress>
-        <div id="mode-content">
-        </div>
+        <progress id="progress-bar" value="0" max="6" aria-label="Level progress"></progress>
+        <div id="mode-content"></div>
       </section>
-      <section id="result" class="result-panel" hidden aria-labelledby="result-title">
-      </section>
+      <section id="result" class="result-panel" hidden aria-labelledby="result-title"></section>
       <section id="data-error" class="setup-panel" hidden>
         <p class="eyebrow">MISSION UNAVAILABLE</p>
         <h1>We couldn’t load this challenge.</h1>
@@ -88,8 +102,7 @@
           <span class="eyebrow">BUG CHALLENGE!</span>
           <button id="close-dialog" class="icon-button" aria-label="Close question">×</button>
         </div>
-        <div id="dialog-content">
-        </div>
+        <div id="dialog-content"></div>
       </dialog>
       <noscript>
         <p>This game needs JavaScript enabled. Enable it in your browser, then reload.</p>
@@ -99,7 +112,6 @@
       <span>A personal continuation of a team hackathon project.</span>
       <a href="https://github.com/Milktea0408/Hackathon">Original team & repository ↗</a>
     </footer>
-    <script type="module" src="scripts/game.js">
-    </script>
+    <script type="module" src="scripts/game.js"></script>
   </body>
 </html>
