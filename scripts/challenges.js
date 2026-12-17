@@ -6,6 +6,7 @@ export const builderChallenges = [
     prompt: 'Give Pip a greeting that uses its name.',
     blocks: ['let name = "Pip";', 'let message = "Hello, " + name + "!";', 'console.log(message);'],
     correctOrder: [0, 1, 2],
+    output: 'Hello, Pip!',
     explanation:
       'name has to exist before the message can use it, and the message before it can be shown.',
   },
@@ -15,6 +16,7 @@ export const builderChallenges = [
     prompt: 'Start with 0 points, earn 10, then show the score.',
     blocks: ['let score = 0;', 'score = score + 10;', 'console.log(score);'],
     correctOrder: [0, 1, 2],
+    output: '10',
     explanation:
       'The score must exist before it can be updated. Display it after adding the points.',
   },
@@ -24,6 +26,7 @@ export const builderChallenges = [
     prompt: 'Make a kit, add a map, then display its first item.',
     blocks: ['const kit = [];', 'kit.push("map");', 'console.log(kit[0]);'],
     correctOrder: [0, 1, 2],
+    output: 'map',
     explanation: 'Create the array, add an item, then read index 0: the first item.',
   },
   {
@@ -32,6 +35,7 @@ export const builderChallenges = [
     prompt: 'Check whether Pip has a key before opening the gate.',
     blocks: ['const hasKey = true;', 'if (hasKey) {', '  console.log("Gate open!");', '}'],
     correctOrder: [0, 1, 2, 3],
+    output: 'Gate open!',
     explanation: 'Set the condition, open the if block, run its action, then close the block.',
   },
   {
@@ -40,6 +44,7 @@ export const builderChallenges = [
     prompt: 'Count the three checkpoints: 1, 2, 3.',
     blocks: ['for (let step = 1; step <= 3; step++) {', '  console.log(step);', '}'],
     correctOrder: [0, 1, 2],
+    output: '1\n2\n3',
     explanation: 'The loop starts at 1 and increases after each pass, stopping after 3.',
   },
   {
@@ -48,6 +53,7 @@ export const builderChallenges = [
     prompt: 'Define a greeting arrow function, then call it.',
     blocks: ['const greet = () => {', '  console.log("Hi, explorer!");', '};', 'greet();'],
     correctOrder: [0, 1, 2, 3],
+    output: 'Hi, explorer!',
     explanation: 'This function is stored in a const variable, so define it before calling it.',
   },
   {
@@ -62,6 +68,7 @@ export const builderChallenges = [
       'console.log(total);',
     ],
     correctOrder: [0, 1, 2, 3, 4],
+    output: '9',
     explanation:
       'Set up the collection and total, add each gem inside the loop, then display 9 after the loop.',
   },
@@ -77,6 +84,7 @@ export const builderChallenges = [
       'console.log(result);',
     ],
     correctOrder: [0, 1, 2, 3, 4],
+    output: '8',
     explanation:
       'Define the function with its return value, call it with 4, then display the returned 8.',
   },
@@ -93,6 +101,7 @@ export const builderChallenges = [
       '} // end for',
     ],
     correctOrder: [0, 1, 2, 3, 4, 5],
+    output: '10\n15',
     explanation: 'The condition sits inside the loop. Close the if block before closing the loop.',
   },
 ];
@@ -106,6 +115,8 @@ const debugRows = [
     'console.log can’t print variables, only text',
     'let should be const',
     'JavaScript treats mesage and message as two different names, and mesage was never created.',
+    'console.log prints variables fine. The problem is that mesage doesn’t exist.',
+    'let or const would both work here. The name is the problem.',
   ],
   [
     'beginner',
@@ -116,6 +127,8 @@ const debugRows = [
     'const can’t hold text',
     'Strings can’t contain an exclamation mark',
     'Every opening quote needs a matching closing quote, or JavaScript reads the rest of the file as text.',
+    'const can hold any value, including text.',
+    'Strings can hold any character. The missing closing quote is the problem.',
   ],
   [
     'beginner',
@@ -126,6 +139,8 @@ const debugRows = [
     'Nothing: arrays count from 1',
     'Use gems.first for ruby',
     'Arrays count from 0, so gems[1] is the second item, opal.',
+    'JavaScript arrays count from 0, not 1.',
+    'Arrays don’t have a .first property, so that gives undefined.',
   ],
   [
     'beginner',
@@ -136,6 +151,8 @@ const debugRows = [
     'blue needs quotes around it: "blue"',
     'h1 can’t be given a colour',
     'CSS uses American spelling, so colour is ignored. Colour names like blue don’t take quotes.',
+    'Colour names are keywords. In quotes, CSS ignores them.',
+    'Any element can be coloured. The property name is misspelled.',
   ],
   [
     'intermediate',
@@ -146,6 +163,8 @@ const debugRows = [
     'i should start at 1',
     'i < 5 should be i <= 5',
     'i-- counts down from 0, so i stays below 5 forever. Counting up with i++ lets the loop end.',
+    'Starting at 1 would still count down forever.',
+    '<= 5 would run one extra time, but i-- would still never reach it.',
   ],
   [
     'intermediate',
@@ -156,6 +175,8 @@ const debugRows = [
     'false should be "false"',
     'The if needs an else block, or the gate never closes',
     'hasKey = true changes hasKey to true, so the condition always passes. Use if (hasKey) or hasKey === true.',
+    '"false" in quotes is a string, and strings with text count as true.',
+    'An else is optional. The condition itself is broken.',
   ],
   [
     'intermediate',
@@ -166,6 +187,8 @@ const debugRows = [
     'double is a reserved word',
     'It should be called as double[3]',
     'An arrow function with curly braces only gives back what you return. Without return, the answer is undefined.',
+    'double isn’t a reserved word, so it’s a fine name.',
+    'Square brackets read an item from an array. Functions are called with round brackets.',
   ],
   [
     'intermediate',
@@ -176,6 +199,8 @@ const debugRows = [
     'Arrow functions can’t use console.log',
     'greet must be declared with let',
     'greet on its own just names the function. Brackets are what call it.',
+    'Arrow functions can call console.log like any other function.',
+    'const is fine for functions you won’t reassign.',
   ],
   [
     'advanced',
@@ -186,6 +211,8 @@ const debugRows = [
     'Start at i = 1',
     'Use i <= gems.length - 2',
     'The last index is length − 1, so <= runs one extra time and reads gems[3], which doesn’t exist.',
+    'Starting at 1 would skip the first gem and still read past the end.',
+    'That would skip the last gem.',
   ],
   [
     'advanced',
@@ -196,6 +223,8 @@ const debugRows = [
     'Use forEach instead, because map can’t double numbers',
     'map only works on strings',
     'map builds a new array from what the callback returns. forEach returns nothing, so it wouldn’t help.',
+    'forEach always returns undefined, so it can’t build a new array.',
+    'map works on any array, including numbers.',
   ],
   [
     'advanced',
@@ -206,6 +235,8 @@ const debugRows = [
     'if (true) never runs',
     'console.log can’t print numbers, only strings',
     'let variables live inside the curly braces they were made in. Declare total before the if to use it after.',
+    'if (true) always runs. The problem is where total lives.',
+    'console.log prints numbers fine.',
   ],
   [
     'advanced',
@@ -216,10 +247,48 @@ const debugRows = [
     'The selector needs a dot: ".go"',
     'querySelector only finds classes',
     'An id selector starts with #. A dot is for classes, and "go" alone looks for a <go> element.',
+    'A dot is for classes, and this button has an id.',
+    'querySelector finds ids, classes and elements, but ids need a #.',
+  ],
+  [
+    'beginner',
+    'debug-case',
+    'The score never shows.',
+    'let score = 10;\nconsole.log(Score);',
+    'Score has a capital S, but the variable is score',
+    'score needs quotes: console.log("score")',
+    'let can’t hold numbers',
+    'JavaScript names are case-sensitive, so Score and score are two different names.',
+    'With quotes it would print the word score, not the number.',
+    'let can hold any type of value.',
+  ],
+  [
+    'intermediate',
+    'debug-plus',
+    'The total shows 52 instead of 7.',
+    'const a = "5";\nconst b = 2;\nconsole.log(a + b);',
+    'a is text, so + joins instead of adding',
+    'console.log can’t add numbers',
+    'b should be "2" as well',
+    'When one side of + is a string, JavaScript joins them. Number(a) + b gives 7.',
+    'console.log prints whatever a + b works out to.',
+    'Then both are strings, and you’d still get "52".',
+  ],
+  [
+    'advanced',
+    'debug-await',
+    'getEvents crashes: res.json is not a function.',
+    'async function getEvents() {\n  const res = fetch("/events");\n  return res.json();\n}',
+    'fetch needs await in front of it',
+    'async functions can’t return values',
+    'fetch needs a full address with https://',
+    'Without await, res is a promise, and promises don’t have a json() method.',
+    'They can. They return a promise of that value.',
+    'In the browser, fetch works with addresses like /events too.',
   ],
 ];
 export const debugChallenges = debugRows.map(
-  ([difficulty, id, scenario, code, correct, a, b, explanation]) => ({
+  ([difficulty, id, scenario, code, correct, a, b, explanation, whyA, whyB]) => ({
     id,
     difficulty,
     category: 'debug',
@@ -229,5 +298,6 @@ export const debugChallenges = debugRows.map(
     options: [correct, a, b],
     answer: 0,
     explanation,
+    why: ['', whyA, whyB],
   }),
 );

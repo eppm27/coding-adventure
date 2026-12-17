@@ -12,3 +12,8 @@ eslint.config.js
 .prettierignore
 package.json
 package-lock.json
+e2e
+playwright.config.js
+.github
+test-results
+playwright-report

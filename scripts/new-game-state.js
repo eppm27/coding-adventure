@@ -35,42 +35,81 @@ export function shuffledOrder(challenge, random = Math.random) {
   return isCorrectOrder(order, challenge.correctOrder) ? [...order.slice(1), order[0]] : order;
 }
 export const labActions = Object.freeze({
-  right: { label: 'Move right', code: 'MOVE RIGHT  →  20', type: 'move' },
-  left: { label: 'Move left', code: 'MOVE LEFT  ←  20', type: 'move' },
+  right: { label: 'Move right', code: 'MOVE RIGHT  →', type: 'move' },
+  left: { label: 'Move left', code: 'MOVE LEFT  ←', type: 'move' },
   jump: { label: 'Jump', code: 'JUMP  ↑', type: 'jump' },
-  say: { label: 'Say hello', code: 'SAY  “Hello, world!”', type: 'say' },
+  say: { label: 'Say hello', code: 'SAY  “Hello!”', type: 'say' },
   color: { label: 'Change color', code: 'CHANGE COLOR', type: 'color' },
-  wait: { label: 'Wait', code: 'WAIT', type: 'wait' },
+  repeat: { label: 'Repeat next ×4', code: 'REPEAT 4 TIMES:', type: 'repeat' },
 });
-export const initialLabState = () => ({ x: 50, color: 0, message: '', pose: 'idle' });
+export const MAX_ACTIONS = 8;
+export const REPEAT_TIMES = 4;
+// Pip starts on the left and the flag is on the right, four moves away.
+export const START_X = 10;
+export const FLAG_X = 90;
+export const initialLabState = () => ({ x: START_X, color: 0, message: '', pose: 'idle' });
+
 // A bounded interpreter for predefined command IDs. No user code is evaluated.
-export function executeProgram(commands, repetitions = 1) {
+// "repeat" runs the action after it four times, like a loop around one block.
+// A repeat with nothing after it, or followed by another repeat, does nothing.
+export function executeProgram(commands) {
   if (
     !Array.isArray(commands) ||
-    commands.length > 8 ||
-    !Number.isInteger(repetitions) ||
-    repetitions < 1 ||
-    repetitions > 4 ||
+    commands.length > MAX_ACTIONS ||
     commands.some((id) => !Object.hasOwn(labActions, id))
   )
     return [];
   let state = initialLabState();
   const frames = [];
-  for (let repeat = 0; repeat < repetitions; repeat++)
-    for (let index = 0; index < commands.length; index++) {
-      const command = commands[index];
-      state = { ...state, pose: 'idle' };
-      if (command === 'right') state.x = Math.min(90, state.x + 20);
-      if (command === 'left') state.x = Math.max(10, state.x - 20);
-      if (command === 'jump') state.pose = 'jump';
-      if (command === 'say') state.message = 'Hello, world!';
-      if (command === 'color') state.color = (state.color + 1) % 3;
-      frames.push({ ...state, command, index, repeat });
+  for (let index = 0; index < commands.length; index++) {
+    let times = 1;
+    if (commands[index] === 'repeat') {
+      const target = commands[index + 1];
+      if (!target || target === 'repeat') continue;
+      times = REPEAT_TIMES;
+      index++;
     }
+    const command = commands[index];
+    for (let pass = 0; pass < times; pass++) {
+      state = { ...state, pose: 'idle' };
+      if (command === 'right') state.x = Math.min(FLAG_X, state.x + 20);
+      if (command === 'left') state.x = Math.max(START_X, state.x - 20);
+      if (command === 'jump') state.pose = 'jump';
+      if (command === 'say') state.message = 'Hello!';
+      if (command === 'color') state.color = (state.color + 1) % 3;
+      frames.push({ ...state, command, index, pass, times });
+    }
+  }
   return frames;
 }
-export function labComplete(commands, frames) {
-  return commands.length >= 3 && frames.length >= commands.length && new Set(commands).size >= 3;
+
+// Each mission checks the finished run. They build up to needing a loop.
+export const labMissions = Object.freeze([
+  {
+    id: 'flag',
+    title: 'Reach the flag',
+    goal: 'Get Pip to the flag on the right.',
+    check: (commands, frames) => frames.at(-1)?.x === FLAG_X,
+  },
+  {
+    id: 'short',
+    title: 'Reach it in 2 actions',
+    goal: 'Get Pip to the flag using no more than 2 actions. Repeat can help.',
+    check: (commands, frames) => commands.length <= 2 && frames.at(-1)?.x === FLAG_X,
+  },
+  {
+    id: 'return',
+    title: 'There and back',
+    goal: 'Say hello at the flag, then come back to the start, in 5 actions or fewer.',
+    check: (commands, frames) =>
+      commands.length <= 5 &&
+      frames.some((f) => f.command === 'say' && f.x === FLAG_X) &&
+      frames.at(-1)?.x === START_X,
+  },
+]);
+export function missionComplete(missionId, commands, frames) {
+  const mission = labMissions.find((m) => m.id === missionId);
+  return Boolean(mission && frames.length && mission.check(commands, frames));
 }
 
 export function validBuilderChallenge(q) {

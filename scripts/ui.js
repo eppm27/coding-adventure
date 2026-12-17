@@ -62,16 +62,21 @@ export function renderQuestion(container, question, { titleId, onAnswer, onConti
       button.classList.add('is-wrong');
       button.setAttribute('aria-disabled', 'true');
       feedback.className = 'feedback incorrect';
+      // Say why this option is wrong, so a miss still teaches something.
+      const why = question.why?.[index];
       if (misses < 2) {
         feedback.replaceChildren(
           element('strong', '', 'Not quite.'),
+          ...(why ? [element('p', '', why)] : []),
           element('p', 'retry-note', 'That one’s crossed out. Have another go.'),
         );
         return;
       }
       buttons[question.answer].classList.add('is-revealed');
       feedback.replaceChildren(
-        element('strong', '', `The answer is ${question.options[question.answer]}.`),
+        element('strong', '', 'Not quite.'),
+        ...(why ? [element('p', '', why)] : []),
+        element('p', 'reveal', `The answer is ${question.options[question.answer]}.`),
         element('p', '', question.explanation),
         element('p', 'retry-note', 'Choose it to carry on.'),
       );

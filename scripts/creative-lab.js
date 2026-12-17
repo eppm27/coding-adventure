@@ -1,28 +1,41 @@
 import { reducedMotion as motion } from './motion.js';
 import {
   labActions,
+  labMissions,
   executeProgram,
   initialLabState,
-  labComplete,
+  missionComplete,
   moveBlock,
+  MAX_ACTIONS,
+  FLAG_X,
+  START_X,
 } from './new-game-state.js';
 import { $, element } from './ui.js';
-import { load, save, browserStorage } from './storage.js';
-import { markLevelComplete } from './progress.js';
+import { load, save, browserStorage, saveLabMission } from './storage.js';
+import { markLevelComplete, logRound, MISSION_XP } from './progress.js';
+
 let commands = [],
   timer = 0,
   running = false,
-  runToken = 0;
+  runToken = 0,
+  // Index into labMissions, or -1 for free play.
+  mission = 0;
+const solved = new Set(load(browserStorage()).records.lab?.missions || []);
+// Start on the first mission that hasn't been solved yet.
+mission = Math.max(
+  0,
+  labMissions.findIndex((m) => !solved.has(m.id)),
+);
 
 for (const [id, action] of Object.entries(labActions)) {
-  const button = element('button', '', action.label);
+  const button = element('button', id === 'repeat' ? 'repeat-action' : '', action.label);
   button.type = 'button';
   button.onclick = () => {
-    if (commands.length < 8 && !running) {
+    if (commands.length < MAX_ACTIONS && !running) {
       commands.push(id);
       renderProgram();
       $('#lab-log').textContent =
-        `Added ${action.label.toLowerCase()}. ${commands.length} of 8 actions.`;
+        `Added ${action.label.toLowerCase()}. ${commands.length} of ${MAX_ACTIONS} actions.`;
     }
   };
   $('#lab-add').append(button);
@@ -56,20 +69,57 @@ $('#reset-lab').onclick = () => {
   commands = [];
   $('#background').value = 'forest';
   $('#character').value = 'mascot';
-  $('#repeat').value = '1';
   $('#background').onchange();
   $('#character').onchange();
-  $('#lab-done').hidden = true;
   paint(initialLabState());
   renderProgram();
-  $('#lab-log').textContent = 'A fresh canvas. What will you make?';
+  $('#lab-log').textContent = 'A fresh start. Your solved missions are still saved.';
 };
 window.addEventListener('pagehide', cancelRun);
+
+function renderMissions() {
+  const tabs = $('#mission-tabs');
+  tabs.replaceChildren();
+  const choices = [...labMissions.map((m, i) => [i, `${i + 1}`, m]), [-1, 'Free play']];
+  for (const [index, label, m] of choices) {
+    const done = m && solved.has(m.id);
+    const tab = element('button', 'mission-tab', done ? `${label} ✓` : label);
+    tab.type = 'button';
+    tab.setAttribute('aria-pressed', String(index === mission));
+    tab.setAttribute(
+      'aria-label',
+      m ? `Mission ${label}: ${m.title}${done ? ', solved' : ''}` : 'Free play',
+    );
+    tab.disabled = running;
+    tab.onclick = () => {
+      mission = index;
+      renderMissions();
+      paint(initialLabState());
+      $('#lab-log').textContent =
+        index >= 0 ? `Mission ${index + 1}: ${labMissions[index].goal}` : 'Free play: no goal.';
+    };
+    tabs.append(tab);
+  }
+  const current = labMissions[mission];
+  $('#mission-title').textContent = current
+    ? `Mission ${mission + 1}: ${current.title}`
+    : 'Free play';
+  $('#mission-goal').textContent = current
+    ? current.goal
+    : 'No goal and no flag. Make Pip do whatever you like.';
+  $('#lab-flag').hidden = !current;
+  $('#starter').hidden = Boolean(current);
+}
+
 function renderProgram(focusIndex) {
   const list = $('#lab-program');
   list.replaceChildren();
   commands.forEach((id, index) => {
     const row = element('li');
+    // An action straight after a repeat is the loop's body, so indent it.
+    if (index > 0 && commands[index - 1] === 'repeat' && id !== 'repeat')
+      row.classList.add('in-repeat');
+    if (id === 'repeat') row.classList.add('is-repeat');
     row.append(element('span', '', `${index + 1}. ${labActions[id].code}`));
     for (const [symbol, label, step] of [
       ['↑', 'up', -1],
@@ -100,7 +150,7 @@ function renderProgram(focusIndex) {
   $('#lab-add')
     .querySelectorAll('button')
     .forEach((button) => {
-      button.disabled = running || commands.length >= 8;
+      button.disabled = running || commands.length >= MAX_ACTIONS;
     });
   if (focusIndex >= 0) list.children[focusIndex]?.querySelector('button:not(:disabled)')?.focus();
   // Removing the last action empties the list, so send focus back to the add buttons.
@@ -111,6 +161,7 @@ function setRunning(value) {
   $('#lab-settings').disabled = value;
   $('#stop').disabled = !value;
   renderProgram();
+  renderMissions();
 }
 function cancelRun() {
   clearTimeout(timer);
@@ -131,14 +182,60 @@ function paint(frame) {
   $('#lab-speech').textContent = frame.message;
   $('#lab-speech').hidden = !frame.message;
 }
-function run() {
-  if (running) return;
-  const frames = executeProgram(commands, Number($('#repeat').value));
-  if (!frames.length) {
-    $('#lab-log').textContent = 'Add a valid action before running your plan.';
+const stepsAway = (x) => Math.round((FLAG_X - x) / 20);
+// A nudge for a run that didn't solve the mission, based on what actually happened.
+function missionHint(id, frames) {
+  const end = frames.at(-1).x;
+  const count = commands.length;
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  if (id === 'return') {
+    if (!frames.some((f) => f.command === 'say' && f.x === FLAG_X))
+      return 'Pip needs to say hello while standing at the flag.';
+    if (end !== START_X) return 'Pip said hello at the flag. Now bring Pip back to the start.';
+    return `That works with ${plural(count, 'action')}. Can you do it in 5?`;
+  }
+  if (end !== FLAG_X) return `Pip stopped ${plural(stepsAway(end), 'step')} short of the flag.`;
+  return `Pip got there with ${plural(count, 'action')}. Can Repeat do it in 2?`;
+}
+function finishRun(frames) {
+  const current = labMissions[mission];
+  if (!current) {
+    $('#lab-log').textContent = `Plan finished! Pip followed ${frames.length} steps.`;
     return;
   }
-  $('#lab-done').hidden = true;
+  if (!missionComplete(current.id, commands, frames)) {
+    $('#lab-log').textContent = `Not yet. ${missionHint(current.id, frames)}`;
+    return;
+  }
+  solved.add(current.id);
+  const before = load(browserStorage());
+  const firstSolve = !before.records.lab?.missions?.includes(current.id);
+  let profile = saveLabMission(before, current.id);
+  if (firstSolve) profile = logRound(profile, MISSION_XP);
+  const allDone = labMissions.every((m) => solved.has(m.id));
+  if (allDone) profile = markLevelComplete(profile, 'lab');
+  const saved = save(browserStorage(), profile);
+  const next = labMissions.findIndex((m) => !solved.has(m.id));
+  $('#lab-log').textContent =
+    `Mission ${mission + 1} solved!` +
+    (firstSolve ? ` +${MISSION_XP} XP.` : '') +
+    (next >= 0 ? ` Mission ${next + 1} is next.` : '') +
+    (saved ? '' : ' Storage is unavailable, so this only counts for this visit.');
+  if (allDone) {
+    $('#lab-done').hidden = false;
+    $('#lab-saved').textContent = saved
+      ? '★ Creative Lab completed · Saved on this browser'
+      : 'Storage is unavailable, but your missions still count for this visit.';
+  }
+  renderMissions();
+}
+function run() {
+  if (running) return;
+  const frames = executeProgram(commands);
+  if (!frames.length) {
+    $('#lab-log').textContent = 'Add an action for Pip to do. A repeat needs an action after it.';
+    return;
+  }
   paint(initialLabState());
   setRunning(true);
   const token = ++runToken;
@@ -148,26 +245,19 @@ function run() {
     if (index === frames.length) {
       setRunning(false);
       $('#lab-character').classList.remove('jumping');
-      const complete = labComplete(commands, frames);
-      $('#lab-log').textContent =
-        `Plan finished! ${frames.length} steps followed.${complete ? ' Great creating!' : ' Try 3 different actions to earn your completion star.'}`;
-      if (complete) {
-        const profile = markLevelComplete(load(browserStorage()), 'lab');
-        const saved = save(browserStorage(), profile);
-        $('#lab-done').hidden = false;
-        $('#lab-saved').textContent = saved
-          ? '★ Creative Lab completed · Saved on this browser'
-          : 'Storage is unavailable, but your creation still counts for this visit.';
-      }
+      finishRun(frames);
       return;
     }
     const frame = frames[index];
     paint(frame);
+    const loop = frame.times > 1 ? ` (repeat ${frame.pass + 1} of ${frame.times})` : '';
     $('#lab-log').textContent =
-      `Step ${index + 1} / ${frames.length}: ${labActions[frame.command].label}${frame.pose === 'jump' && motion.matches ? ' (reduced motion)' : ''}.`;
+      `Step ${index + 1} / ${frames.length}: ${labActions[frame.command].label}${loop}${frame.pose === 'jump' && motion.matches ? ' (reduced motion)' : ''}.`;
     index++;
-    timer = setTimeout(next, motion.matches ? 250 : 700);
+    timer = setTimeout(next, motion.matches ? 250 : 600);
   }
   next();
 }
+paint(initialLabState());
+renderMissions();
 renderProgram();

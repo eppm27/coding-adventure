@@ -41,7 +41,7 @@ function renderChallenge() {
   const board = element('div', 'builder-board'),
     guide = element('aside', 'build-guide');
   const pip = element('img');
-  pip.src = 'assets/mascot.svg';
+  pip.src = 'assets/pip/builder.svg';
   pip.alt = 'Pip, your build buddy';
   const copy = element('div');
   copy.append(
@@ -98,6 +98,14 @@ function renderChallenge() {
       ),
       element('p', '', correct ? challenge.explanation : hint),
     );
+    if (correct && challenge.output) {
+      // Show what the finished program prints, like a console would.
+      const output = element('div', 'code-output');
+      const printed = element('pre');
+      printed.append(element('code', '', challenge.output));
+      output.append(element('span', 'code-output-label', 'Output'), printed);
+      feedback.append(output);
+    }
     if (correct) {
       locked = true;
       check.disabled = true;

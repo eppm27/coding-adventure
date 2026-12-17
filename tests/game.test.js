@@ -11,18 +11,23 @@ import {
 } from '../scripts/game-state.js';
 import { load, save, updateRecord } from '../scripts/storage.js';
 const sample = questions.slice(0, 3);
-test('all 60 questions are complete, uniquely identified, and have valid answers', () => {
-  assert.equal(questions.length, 60);
+test('all 88 questions are complete, uniquely identified, and have valid answers', () => {
+  assert.equal(questions.length, 88);
   assert.equal(new Set(questions.map((q) => q.id)).size, questions.length);
   assert.ok(questions.every(validQuestion));
   for (const path of ['front-end', 'back-end'])
     for (const difficulty of ['beginner', 'intermediate', 'advanced']) {
       assert.equal(
         questions.filter((q) => q.category === path && q.difficulty === difficulty).length,
-        8,
+        12,
       );
     }
-  assert.equal(questions.filter((q) => q.category === 'general').length, 12);
+  assert.equal(questions.filter((q) => q.category === 'general').length, 16);
+  // Every wrong option says why it's wrong, so a miss teaches something.
+  for (const q of questions)
+    q.options.forEach((_, index) =>
+      assert.equal(Boolean(q.why[index]), index !== q.answer, `${q.id} option ${index}`),
+    );
 });
 test('selection filters category/difficulty, samples without repeats, and preserves correct answer text', () => {
   const selected = selectQuestions(questions, 'back-end', 'advanced', 5, () => 0.4);
@@ -128,6 +133,7 @@ test('storage roundtrip and preference validation', () => {
     records: { escape: { score: 0, streak: 0 } },
     path: 'front-end',
     difficulty: 'beginner',
+    activity: { xp: 0, days: {} },
   });
 });
 test('blocked, corrupted, null, and quota-limited storage do not crash', () => {
@@ -163,4 +169,17 @@ test('all six moving/static targets remain in bounds and never overlap at reques
           );
         }
       }
+});
+
+test('shuffling keeps each option with its own explanation', () => {
+  for (const seed of [0.1, 0.5, 0.9]) {
+    for (const picked of selectQuestions(questions, 'front-end', 'beginner', 12, () => seed)) {
+      const original = questions.find((q) => q.id === picked.id);
+      picked.options.forEach((text, index) => {
+        const from = original.options.indexOf(text);
+        assert.equal(picked.why[index], original.why[from]);
+      });
+      assert.equal(picked.why[picked.answer], '');
+    }
+  }
 });
