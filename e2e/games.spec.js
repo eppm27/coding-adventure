@@ -2,6 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { questions } from '../scripts/questions.js';
 import { builderChallenges, debugChallenges } from '../scripts/challenges.js';
+import { warmUpFor } from '../scripts/warm-up.js';
 
 // Fails the test on any console error or uncaught exception.
 test.beforeEach(async ({ page }) => {
@@ -35,10 +36,22 @@ test('home lists five games with sample questions and nothing too small to tap',
   page,
 }) => {
   await page.goto('/');
-  await expect(page.locator('.level-stop')).toHaveCount(5);
-  await expect(page.locator('.level-stop .sample')).toHaveCount(5);
+  await expect(page.locator('.stop')).toHaveCount(5);
+  await expect(page.locator('.stop .sample')).toHaveCount(5);
+  // A fresh visitor starts at the first game, with nothing earned yet.
+  await expect(page.locator('.stop.is-next')).toHaveAttribute('data-level', 'escape');
+  await expect(page.locator('#xp-total')).toHaveText('0');
+  await expect(page.locator('#goal-text')).toHaveText('0 of 2 done');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   expect(overflow).toBe(false);
+  // Every stop's card stays on screen, even on a phone.
+  const offscreen = await page.evaluate(() =>
+    [...document.querySelectorAll('.stop-card')]
+      .map((card) => [card.querySelector('.stop-name').textContent, card.getBoundingClientRect()])
+      .filter(([, r]) => r.left < 0 || r.right > document.documentElement.clientWidth)
+      .map(([name]) => name),
+  );
+  expect(offscreen).toEqual([]);
   const small = await page.evaluate(() =>
     [...document.querySelectorAll('a, button')]
       .map((el) => [el.textContent.trim(), el.getBoundingClientRect()])
@@ -64,6 +77,32 @@ test('Escape Room: catch six bugs, miss one twice, and review it at the end', as
   await expect(page.locator('#result')).toContainText('Bug forest is clear!');
   await expect(page.locator('.review-missed li')).toHaveCount(1);
   await expect(page.locator('.result-stats')).toContainText('800');
+  // Five first-try answers: 10 XP for finishing plus 10 for each.
+  await expect(page.locator('.xp-earned')).toHaveText('+60 XP · 1-day streak');
+
+  // The path moves on to the next game and the stats count the round.
+  await page.goto('/');
+  await expect(page.locator('[data-level="escape"]')).toHaveClass(/is-done/);
+  await expect(page.locator('.stop.is-next')).toHaveAttribute('data-level', 'adventure');
+  await expect(page.locator('#xp-total')).toHaveText('60');
+  await expect(page.locator('#day-streak')).toHaveText('1');
+  await expect(page.locator('#goal-text')).toHaveText('1 of 2 done');
+});
+
+test('Warm-up question explains a wrong answer, then accepts the right one', async ({ page }) => {
+  await page.goto('/');
+  const warmUp = warmUpFor(new Date());
+  const wrong = warmUp.options.find((o) => !o.correct);
+  const right = warmUp.options.find((o) => o.correct);
+  await expect(page.locator('#warmup-question')).toHaveText(warmUp.question);
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.locator('#warmup-feedback')).toHaveText('Pick an answer first.');
+  await page.getByRole('button', { name: wrong.text, exact: true }).click();
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.locator('#warmup-feedback')).toContainText(wrong.why);
+  await page.getByRole('button', { name: right.text, exact: true }).click();
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.locator('#warmup-feedback')).toHaveText(`Right! ${warmUp.explanation}`);
 });
 
 test('Choose Your Adventure: back-end advanced, five questions', async ({ page }) => {
@@ -152,5 +191,7 @@ test('Creative Lab: solve all three missions, using Repeat', async ({ page }) =>
 
   // Progress survives a reload and shows on the home page.
   await page.goto('/');
-  await expect(page.locator('[data-level="lab"] .level-status')).toContainText('Completed');
+  await expect(page.locator('[data-level="lab"] .stop-status')).toHaveText('Done');
+  await expect(page.locator('#xp-total')).toHaveText('60');
+  await expect(page.locator('#goal-text')).toHaveText('Goal reached. See you tomorrow!');
 });

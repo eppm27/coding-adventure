@@ -133,6 +133,7 @@ test('storage roundtrip and preference validation', () => {
     records: { escape: { score: 0, streak: 0 } },
     path: 'front-end',
     difficulty: 'beginner',
+    activity: { xp: 0, days: {} },
   });
 });
 test('blocked, corrupted, null, and quota-limited storage do not crash', () => {

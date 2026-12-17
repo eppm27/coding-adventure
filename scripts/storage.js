@@ -26,10 +26,23 @@ export function load(storage) {
     const difficulty = ['beginner', 'intermediate', 'advanced'].includes(parsed?.difficulty)
       ? parsed.difficulty
       : 'beginner';
-    return { records, path, difficulty };
+    return { records, path, difficulty, activity: loadActivity(parsed?.activity) };
   } catch {
-    return { records: {}, path: 'front-end', difficulty: 'beginner' };
+    return { records: {}, path: 'front-end', difficulty: 'beginner', activity: emptyActivity() };
   }
+}
+const emptyActivity = () => ({ xp: 0, days: {} });
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+// XP and the number of rounds finished on each day, for the streak and the daily goal.
+function loadActivity(value) {
+  const days = {};
+  if (value?.days && typeof value.days === 'object') {
+    for (const [day, rounds] of Object.entries(value.days)) {
+      if (DAY.test(day) && safeNumber(rounds) > 0) days[day] = safeNumber(rounds);
+    }
+  }
+  return { xp: safeNumber(value?.xp), days };
 }
 export function save(storage, data) {
   try {

@@ -4,7 +4,7 @@
 
 ```sh
 npm install
-npm test             # 27 tests with Node's built-in test runner
+npm test             # 33 tests with Node's built-in test runner
 npm run test:e2e     # 6 browser tests, each run at desktop and phone size
 npm run check        # every script parses, and every linked file exists
 npm run lint         # ESLint

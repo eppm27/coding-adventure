@@ -41,7 +41,7 @@ function renderChallenge() {
   const board = element('div', 'builder-board'),
     guide = element('aside', 'build-guide');
   const pip = element('img');
-  pip.src = 'assets/mascot.svg';
+  pip.src = 'assets/pip/builder.svg';
   pip.alt = 'Pip, your build buddy';
   const copy = element('div');
   copy.append(

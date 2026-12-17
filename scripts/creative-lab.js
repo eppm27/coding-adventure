@@ -12,7 +12,7 @@ import {
 } from './new-game-state.js';
 import { $, element } from './ui.js';
 import { load, save, browserStorage, saveLabMission } from './storage.js';
-import { markLevelComplete } from './progress.js';
+import { markLevelComplete, logRound, MISSION_XP } from './progress.js';
 
 let commands = [],
   timer = 0,
@@ -208,13 +208,17 @@ function finishRun(frames) {
     return;
   }
   solved.add(current.id);
-  let profile = saveLabMission(load(browserStorage()), current.id);
+  const before = load(browserStorage());
+  const firstSolve = !before.records.lab?.missions?.includes(current.id);
+  let profile = saveLabMission(before, current.id);
+  if (firstSolve) profile = logRound(profile, MISSION_XP);
   const allDone = labMissions.every((m) => solved.has(m.id));
   if (allDone) profile = markLevelComplete(profile, 'lab');
   const saved = save(browserStorage(), profile);
   const next = labMissions.findIndex((m) => !solved.has(m.id));
   $('#lab-log').textContent =
     `Mission ${mission + 1} solved!` +
+    (firstSolve ? ` +${MISSION_XP} XP.` : '') +
     (next >= 0 ? ` Mission ${next + 1} is next.` : '') +
     (saved ? '' : ' Storage is unavailable, so this only counts for this visit.');
   if (allDone) {

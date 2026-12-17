@@ -14,7 +14,13 @@ export default [
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {
-    files: ['scripts/check.js', 'tests/**/*.js', 'eslint.config.js', 'playwright.config.js'],
+    files: [
+      'scripts/check.js',
+      'tools/**/*.js',
+      'tests/**/*.js',
+      'eslint.config.js',
+      'playwright.config.js',
+    ],
     languageOptions: { globals: globals.node },
   },
 ];

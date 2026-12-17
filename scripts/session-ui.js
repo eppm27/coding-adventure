@@ -1,7 +1,7 @@
 import './motion.js';
 import { $, element, focusHeading } from './ui.js';
 import { load, save, updateRecord, browserStorage } from './storage.js';
-import { markLevelComplete, levels } from './progress.js';
+import { markLevelComplete, levels, logRound, roundXp, dayStreak } from './progress.js';
 export function updateHUD(state, key, profile = load(browserStorage())) {
   $('#score').textContent = state.score;
   $('#streak').textContent = state.streak;
@@ -21,14 +21,16 @@ export function showResults({
   profile = load(browserStorage()),
 }) {
   if (state.status !== 'complete') return profile;
+  const xp = roundXp(state.firstTryCorrect);
   profile = markLevelComplete(updateRecord(profile, key, state.score, state.bestStreak), key);
+  profile = logRound(profile, xp);
   const saved = save(browserStorage(), profile);
   $('#play').hidden = true;
   const result = $('#result');
   result.hidden = false;
   result.replaceChildren();
   const mascot = element('img', 'result-mascot');
-  mascot.src = 'assets/mascot.svg';
+  mascot.src = 'assets/pip/cheer.svg';
   mascot.alt = 'Pip celebrates your progress';
   const stars = Math.max(1, Math.ceil((state.firstTryCorrect / state.questions.length) * 3));
   const reward = element('div', 'completion-mark', '★'.repeat(stars) + '☆'.repeat(3 - stars));
@@ -41,6 +43,7 @@ export function showResults({
     reward,
     heading,
     element('p', 'result-subtitle', subtitle),
+    element('p', 'xp-earned', `+${xp} XP · ${dayStreak(profile)}-day streak`),
   );
   const stats = element('div', 'result-stats');
   for (const [label, value] of [
@@ -70,7 +73,7 @@ export function showResults({
   const next = element('a', 'button', `Next game: ${nextLevel.name} →`);
   next.href = nextLevel.file;
   const home = element('a', 'button secondary', 'Choose another level');
-  home.href = 'index.html#games';
+  home.href = 'index.html#path';
   actions.append(replay, next, home);
   if (onChange) {
     const change = element('button', 'button secondary', 'Change path or difficulty');

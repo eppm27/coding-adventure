@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "draw:pip": "node tools/draw-pip.js"
   },
   "engines": {
     "node": ">=20.11"

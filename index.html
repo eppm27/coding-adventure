@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#87d6fa" />
+    <meta name="theme-color" content="#f8f2e2" />
     <meta
       name="description"
       content="Five short coding games for Years 7–12: questions, code puzzles, real bugs to fix and a loop challenge. No sign-up, and every wrong answer is explained."
@@ -16,170 +16,285 @@
     />
     <meta property="og:url" content="https://coding-adventure-sigma.vercel.app/" />
     <meta property="og:image" content="https://coding-adventure-sigma.vercel.app/og-image.jpg" />
-    <meta property="og:image:alt" content="The Coding Adventure home page with five game cards" />
+    <meta
+      property="og:image:alt"
+      content="The Coding Adventure home page: five games on a winding path, with Pip the robot"
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <title>Coding Adventure — Five short coding games</title>
     <link rel="icon" href="assets/mascot.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
   </head>
-  <body class="home-world">
+  <body class="home-path">
     <a class="skip-link" href="#main">Skip to games</a>
-    <header class="topbar">
-      <a class="brand" href="index.html" aria-label="Coding Adventure home">
-        <span class="brand-coding">
-          <b>C</b>
-          <b>O</b>
-          <b>D</b>
-          <b>I</b>
-          <b>N</b>
-          <b>G</b>
-        </span>
-        <span class="brand-adventure">ADVENTURE</span>
-      </a>
-      <nav aria-label="Main navigation">
-        <a href="index.html" aria-current="page">Home</a>
-        <a href="#games">Games</a>
-        <a href="#progress">Progress</a>
-        <a href="#about">About</a>
-      </nav>
-    </header>
-    <main id="main" tabindex="-1">
-      <section class="world-hero">
-        <div class="mascot-welcome">
-          <span class="speech">Hi, I’m Pip!</span>
-          <img
-            src="assets/mascot.svg"
-            alt="Pip, a friendly explorer robot with a sprout antenna"
-            width="240"
-            height="250"
-          />
-        </div>
-        <div class="hero-copy">
-          <p class="eyebrow">FOR STUDENTS IN YEARS 7–12</p>
-          <h1><span>Learn</span> <span>to</span> <span>code</span></h1>
-          <p>
-            Five short games with questions, puzzles and real bugs to fix.<br />No sign-up, and
-            every wrong answer is explained.
-          </p>
-          <a class="button sunshine" href="#games"
-            >Choose a game <span aria-hidden="true">→</span>
-          </a>
-        </div>
-        <div class="world-sign" aria-hidden="true">
-          <span>88 questions</span>
-          <span>15 bugs</span>
-        </div>
-      </section>
-      <section id="games" class="game-map" aria-labelledby="games-heading">
-        <h2 id="games-heading" class="sr-only">The games</h2>
-        <div class="map-trail" aria-hidden="true"></div>
-        <div class="level-grid">
-          <article class="level-stop escape" data-level="escape">
-            <span class="level-ribbon">LEVEL 1</span>
-            <h2>Escape Room</h2>
-            <svg class="level-scene" viewBox="0 0 240 150" aria-hidden="true">
-              <use href="assets/levels.svg#escape"></use>
-            </svg>
-            <p>Catch six moving bugs. Each one asks a coding question.</p>
-            <p class="sample"><span>Try</span> What index does the first item in an array have?</p>
-            <small>6 questions · about 5 minutes</small>
-            <a class="button level-play" href="escaperoom.html" aria-label="Play Escape Room"
-              >Play <span aria-hidden="true">→</span>
-            </a>
-            <span class="level-status">Not played yet</span>
-          </article>
-          <article class="level-stop adventure" data-level="adventure">
-            <span class="level-ribbon">LEVEL 2</span>
-            <h2>Choose Your Adventure</h2>
-            <svg class="level-scene" viewBox="0 0 240 150" aria-hidden="true">
-              <use href="assets/levels.svg#adventure"></use>
-            </svg>
-            <p>Pick front-end or back-end, then a level, and answer five questions.</p>
-            <p class="sample"><span>Try</span> Which HTTP method is normally used to read data?</p>
-            <small>2 paths · 3 levels</small>
-            <a
-              class="button level-play"
-              href="chooseyouradventure.html"
-              aria-label="Play Choose Your Adventure"
-              >Play <span aria-hidden="true">→</span>
-            </a>
-            <span class="level-status">Not played yet</span>
-          </article>
-          <article class="level-stop builder" data-level="builder">
-            <span class="level-ribbon">LEVEL 3</span>
-            <h2>Code Builder</h2>
-            <svg class="level-scene" viewBox="0 0 240 150" aria-hidden="true">
-              <use href="assets/levels.svg#builder"></use>
-            </svg>
-            <p>Put lines of code in the right order, then see what they print.</p>
-            <p class="sample">
-              <span>Try</span> Start with 0 points, earn 10, then show the score.
+    <div class="path-app">
+      <header class="path-side">
+        <a class="brand" href="index.html" aria-label="Coding Adventure home">
+          <img src="assets/mascot.svg" alt="" width="48" height="49" />
+          <span>coding<br />adventure</span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="#path" aria-current="page"><span class="nav-dot"></span>Games</a>
+          <a href="#progress"><span class="nav-dot progress"></span>Progress</a>
+          <a href="#about"><span class="nav-dot about"></span>How it works</a>
+        </nav>
+        <p class="side-note">No sign-up. Your progress stays in this browser.</p>
+      </header>
+
+      <main id="main" tabindex="-1">
+        <section class="unit-banner">
+          <div>
+            <p class="eyebrow">UNIT 1 · FIVE GAMES · YEARS 7–12</p>
+            <h1>Learn to code with Pip</h1>
+            <p>
+              Five short games with questions, puzzles and real bugs to fix. No sign-up, and every
+              wrong answer is explained.
             </p>
-            <small>3 puzzles · drag or use buttons</small>
-            <a class="button level-play" href="codebuilder.html" aria-label="Play Code Builder"
-              >Play <span aria-hidden="true">→</span>
-            </a>
-            <span class="level-status">Not played yet</span>
-          </article>
-          <article class="level-stop debug" data-level="debug">
-            <span class="level-ribbon">LEVEL 4</span>
-            <h2>Debug Dash</h2>
-            <svg class="level-scene" viewBox="0 0 240 150" aria-hidden="true">
-              <use href="assets/levels.svg#debug"></use>
-            </svg>
-            <p>Read a short program and find the line that breaks it.</p>
-            <p class="sample">
-              <span>Try</span> <code>console.log(mesage);</code> prints nothing. Why?
-            </p>
-            <small>6 bugs · no timer</small>
-            <a class="button level-play" href="debugdash.html" aria-label="Play Debug Dash"
-              >Play <span aria-hidden="true">→</span>
-            </a>
-            <span class="level-status">Not played yet</span>
-          </article>
-          <article class="level-stop lab" data-level="lab">
-            <span class="level-ribbon">LEVEL 5</span>
-            <h2>Creative Lab</h2>
-            <svg class="level-scene" viewBox="0 0 240 150" aria-hidden="true">
-              <use href="assets/levels.svg#lab"></use>
-            </svg>
-            <p>Give Pip a list of steps, then use a loop to make it shorter.</p>
-            <p class="sample"><span>Try</span> Get Pip to the flag in 2 actions.</p>
-            <small>3 missions · free play</small>
-            <a class="button level-play" href="creativelab.html" aria-label="Play Creative Lab"
-              >Play <span aria-hidden="true">→</span>
-            </a>
-            <span class="level-status">Not played yet</span>
-          </article>
-        </div>
-      </section>
-      <section id="progress" class="progress-camp" aria-labelledby="progress-title">
-        <div>
-          <p class="eyebrow">YOUR PROGRESS</p>
-          <h2 id="progress-title"><span id="completed-count">0</span> of 5 games finished</h2>
-          <p>Play in any order. Scores are saved in this browser.</p>
-        </div>
-        <div id="completion-badges" class="completion-badges" aria-label="Completed levels"></div>
-        <div class="personal-records">
-          <span>Best streak <strong id="streak-best">0</strong> </span>
-          <small>Saved on this browser</small>
-        </div>
-      </section>
-      <section id="about" class="about-camp">
-        <h2>How it works</h2>
-        <p>
-          Nothing is timed. Get one wrong and you’re told why, then you try again. At the end of
-          each round you can look back over the ones you missed.
-        </p>
-        <p class="origin">
-          A personal continuation of a collaborative hackathon project.<br />
-          <a href="https://github.com/Milktea0408/Hackathon"
-            >Meet the original team & view the repository ↗</a
+          </div>
+          <img class="banner-pip" src="assets/pip/wave.svg" alt="" width="84" height="86" />
+          <a class="guide-link" href="#about">Guide</a>
+        </section>
+
+        <section id="path" class="path-map" aria-labelledby="path-title">
+          <h2 id="path-title" class="sr-only">The five games</h2>
+          <svg
+            class="path-road"
+            viewBox="0 0 100 750"
+            preserveAspectRatio="none"
+            aria-hidden="true"
           >
-        </p>
-      </section>
-    </main>
+            <g class="road-wide">
+              <path
+                d="M50 75 C 50 140, 28 145, 28 225 S 44 310, 44 375 S 66 460, 66 525 S 54 610, 54 675"
+              />
+              <path
+                class="path-road-dots"
+                d="M50 75 C 50 140, 28 145, 28 225 S 44 310, 44 375 S 66 460, 66 525 S 54 610, 54 675"
+              />
+            </g>
+            <g class="road-narrow">
+              <path
+                d="M26 75 C 26 140, 15 145, 15 225 S 23 310, 23 375 S 34 460, 34 525 S 28 610, 28 675"
+              />
+              <path
+                class="path-road-dots"
+                d="M26 75 C 26 140, 15 145, 15 225 S 23 310, 23 375 S 34 460, 34 525 S 28 610, 28 675"
+              />
+            </g>
+          </svg>
+          <ol class="path-stops">
+            <li class="stop" data-level="escape" style="--x: 0">
+              <a class="stop-link" href="escaperoom.html">
+                <span class="stop-node" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><use href="#icon-key"></use></svg>
+                </span>
+                <span class="stop-card">
+                  <span class="stop-name">Escape Room</span>
+                  <span class="stop-status">Not tried yet</span>
+                  <span class="sample"
+                    ><span>Try</span> What index does the first item in an array have?</span
+                  >
+                </span>
+              </a>
+            </li>
+            <li class="stop" data-level="adventure" style="--x: -22">
+              <a class="stop-link" href="chooseyouradventure.html">
+                <span class="stop-node" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><use href="#icon-map"></use></svg>
+                </span>
+                <span class="stop-card">
+                  <span class="stop-name">Choose Your Adventure</span>
+                  <span class="stop-status">Not tried yet</span>
+                  <span class="sample"
+                    ><span>Try</span> Which HTTP method is normally used to read data?</span
+                  >
+                </span>
+              </a>
+            </li>
+            <li class="stop" data-level="builder" style="--x: -6">
+              <a class="stop-link" href="codebuilder.html">
+                <span class="stop-node" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><use href="#icon-blocks"></use></svg>
+                </span>
+                <span class="stop-card">
+                  <span class="stop-name">Code Builder</span>
+                  <span class="stop-status">Not tried yet</span>
+                  <span class="sample"
+                    ><span>Try</span> Start with 0 points, earn 10, then show the score.</span
+                  >
+                </span>
+              </a>
+            </li>
+            <li class="stop card-left" data-level="debug" style="--x: 16">
+              <a class="stop-link" href="debugdash.html">
+                <span class="stop-node" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><use href="#icon-bug"></use></svg>
+                </span>
+                <span class="stop-card">
+                  <span class="stop-name">Debug Dash</span>
+                  <span class="stop-status">Not tried yet</span>
+                  <span class="sample"
+                    ><span>Try</span> <code>console.log(mesage);</code> prints nothing. Why?</span
+                  >
+                </span>
+              </a>
+            </li>
+            <li class="stop card-left" data-level="lab" style="--x: 4">
+              <a class="stop-link" href="creativelab.html">
+                <span class="stop-node" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><use href="#icon-flag"></use></svg>
+                </span>
+                <span class="stop-card">
+                  <span class="stop-name">Creative Lab</span>
+                  <span class="stop-status">Not tried yet</span>
+                  <span class="sample"><span>Try</span> Get Pip to the flag in 2 actions.</span>
+                </span>
+              </a>
+            </li>
+          </ol>
+          <div id="path-pip" class="path-pip" hidden>
+            <p id="pip-says" class="pip-says"></p>
+            <img id="pip-pose" src="assets/pip/wave.svg" alt="" width="140" height="144" />
+          </div>
+        </section>
+      </main>
+
+      <aside class="path-aside" aria-label="Your progress">
+        <ul class="stat-chips">
+          <li class="chip-streak">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-flame"></use></svg>
+            <strong id="day-streak">0</strong><span>day streak</span>
+          </li>
+          <li class="chip-xp">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-bolt"></use></svg>
+            <strong id="xp-total">0</strong><span>XP</span>
+          </li>
+          <li class="chip-badges">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-trophy"></use></svg>
+            <strong id="completed-count">0</strong><span>of 5 done</span>
+          </li>
+        </ul>
+
+        <section id="progress" class="side-card" aria-labelledby="goal-title">
+          <h2 id="goal-title">Today’s goal</h2>
+          <p class="side-muted">Finish 2 games or missions</p>
+          <div
+            class="goal-bar"
+            role="progressbar"
+            aria-labelledby="goal-title"
+            aria-valuemin="0"
+            aria-valuemax="2"
+            aria-valuenow="0"
+          >
+            <span id="goal-fill"></span>
+          </div>
+          <p id="goal-text" class="goal-text">0 of 2 done</p>
+        </section>
+
+        <section class="side-card warmup" aria-labelledby="warmup-title">
+          <h2 id="warmup-title">Warm-up question</h2>
+          <p id="warmup-question" class="warmup-question"></p>
+          <div id="warmup-options" class="warmup-options" role="group" aria-label="Answers"></div>
+          <button id="warmup-check" class="chunky-go" type="button">Check</button>
+          <p id="warmup-feedback" class="warmup-feedback" role="status"></p>
+        </section>
+
+        <section class="side-card" aria-labelledby="badges-title">
+          <h2 id="badges-title">Badges</h2>
+          <div id="completion-badges" class="badges"></div>
+          <p class="side-muted">Best run of right answers: <strong id="streak-best">0</strong></p>
+        </section>
+
+        <section id="about" class="side-card" aria-labelledby="about-title">
+          <h2 id="about-title">How it works</h2>
+          <p>
+            Nothing is timed. Get one wrong and you’re told why, then you try again. At the end of
+            each round you can look back over the ones you missed.
+          </p>
+          <p>
+            Each finished game earns XP. Play on days in a row to grow your streak, and finish two
+            games a day to hit the goal.
+          </p>
+          <p class="origin">
+            A personal continuation of a collaborative hackathon project.
+            <a href="https://github.com/Milktea0408/Hackathon"
+              >Meet the original team & view the repository ↗</a
+            >
+          </p>
+        </section>
+      </aside>
+    </div>
     <footer>Made for learning, built on teamwork. No accounts. No downloads. Just play.</footer>
+
+    <svg class="sr-only" aria-hidden="true">
+      <symbol id="icon-key" viewBox="0 0 24 24">
+        <circle cx="8" cy="8" r="4.5" fill="none" stroke="currentColor" stroke-width="2.6" />
+        <path
+          d="M11.2 11.2 20 20M16 16l2.4-2.4M18.2 18.2l1.8-1.8"
+          stroke="currentColor"
+          stroke-width="2.6"
+          stroke-linecap="round"
+        />
+      </symbol>
+      <symbol id="icon-map" viewBox="0 0 24 24">
+        <path
+          d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linejoin="round"
+        />
+        <path d="M9 4v13.5M15 6.5V20" stroke="currentColor" stroke-width="2.4" />
+      </symbol>
+      <symbol id="icon-blocks" viewBox="0 0 24 24">
+        <rect x="3" y="3.5" width="13" height="5" rx="1.6" fill="currentColor" />
+        <rect x="7" y="9.5" width="14" height="5" rx="1.6" fill="currentColor" />
+        <rect x="3" y="15.5" width="13" height="5" rx="1.6" fill="currentColor" />
+      </symbol>
+      <symbol id="icon-bug" viewBox="0 0 24 24">
+        <ellipse cx="12" cy="14" rx="6" ry="7" fill="currentColor" />
+        <path
+          d="M9 6.5 7 4M15 6.5 17 4M6 12H2.5M21.5 12H18M6.5 17l-3 2.5M17.5 17l3 2.5"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+        />
+      </symbol>
+      <symbol id="icon-flag" viewBox="0 0 24 24">
+        <path d="M6 21V3.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+        <path d="M7 4h12l-3 4 3 4H7z" fill="currentColor" />
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24">
+        <path
+          d="m5 12.5 4.5 4.5L19 7.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="icon-flame" viewBox="0 0 24 24">
+        <path
+          d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z"
+          fill="currentColor"
+        />
+        <path d="M12 13c2 2 3 3 3 5a3 3 0 0 1-6 0c0-2 2-3 3-5z" fill="#ffe08a" />
+      </symbol>
+      <symbol id="icon-bolt" viewBox="0 0 24 24">
+        <path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor" />
+      </symbol>
+      <symbol id="icon-trophy" viewBox="0 0 24 24">
+        <path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="currentColor" />
+        <path
+          d="M7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5"
+          stroke="currentColor"
+          stroke-width="2"
+          fill="none"
+        />
+        <path d="M10 14h4v3h-4zM7 19h10v2H7z" fill="currentColor" />
+      </symbol>
+    </svg>
     <script type="module" src="scripts/home.js"></script>
   </body>
 </html>
