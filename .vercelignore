@@ -7,3 +7,8 @@ scripts/check.js
 docs
 README.md
 CONTRIBUTIONS.md
+eslint.config.js
+.prettierrc.json
+.prettierignore
+package.json
+package-lock.json
