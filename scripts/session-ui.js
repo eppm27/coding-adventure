@@ -62,6 +62,7 @@ export function showResults({
         : 'Browser storage is unavailable. You can still keep playing, but this result won’t survive a refresh.',
     ),
   );
+  result.append(...reviewMissed(state));
   const actions = element('div', 'result-actions');
   const replay = element('button', 'button', 'Play again →');
   replay.onclick = onReplay;
@@ -86,4 +87,38 @@ export function showEmpty() {
   $('#result').hidden = true;
   $('#data-error').hidden = false;
   focusHeading($('#data-error'));
+}
+
+// Lists every question that took more than one try, with its answer and explanation,
+// so the end of a round doubles as revision.
+function reviewMissed(state) {
+  const missed = state.questions.filter((q) => (state.attempts[q.id] || 0) > 1);
+  if (!missed.length) return [];
+  const section = element('section', 'review-missed');
+  section.setAttribute('aria-labelledby', 'review-title');
+  const heading = element('h2', '', `Worth another look (${missed.length})`);
+  heading.id = 'review-title';
+  const list = element('ol');
+  for (const q of missed) {
+    const item = element('li');
+    item.append(element('h3', '', q.question || q.prompt));
+    if (q.code) {
+      const code = element('pre', 'code-snippet');
+      code.append(element('code', '', q.code));
+      item.append(code);
+    }
+    if (q.blocks) {
+      const answer = element('pre', 'code-snippet');
+      answer.append(element('code', '', q.correctOrder.map((i) => q.blocks[i]).join('\n')));
+      item.append(answer);
+    } else {
+      const answer = element('p', 'review-answer');
+      answer.append(element('span', '', 'Answer: '), element('strong', '', q.options[q.answer]));
+      item.append(answer);
+    }
+    item.append(element('p', '', q.explanation));
+    list.append(item);
+  }
+  section.append(heading, list);
+  return [section];
 }

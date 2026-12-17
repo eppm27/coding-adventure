@@ -39,13 +39,19 @@ export function selectQuestions(bank, category, difficulty, count, random = Math
   return shuffle(pool, random)
     .slice(0, count)
     .map((q) => {
+      // Each option keeps its own “why it’s wrong” line when the order is shuffled.
       const choices = shuffle(
-        q.options.map((text, index) => ({ text, correct: index === q.answer })),
+        q.options.map((text, index) => ({
+          text,
+          why: q.why?.[index] || '',
+          correct: index === q.answer,
+        })),
         random,
       );
       return {
         ...q,
         options: choices.map((o) => o.text),
+        why: choices.map((o) => o.why),
         answer: choices.findIndex((o) => o.correct),
       };
     });

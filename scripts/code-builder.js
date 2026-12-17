@@ -98,6 +98,14 @@ function renderChallenge() {
       ),
       element('p', '', correct ? challenge.explanation : hint),
     );
+    if (correct && challenge.output) {
+      // Show what the finished program prints, like a console would.
+      const output = element('div', 'code-output');
+      const printed = element('pre');
+      printed.append(element('code', '', challenge.output));
+      output.append(element('span', 'code-output-label', 'Output'), printed);
+      feedback.append(output);
+    }
     if (correct) {
       locked = true;
       check.disabled = true;
